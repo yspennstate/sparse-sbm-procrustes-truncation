@@ -1,0 +1,365 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,graphicx}
+\usepackage{microtype}
+\usepackage{placeins}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\usepackage{xurl}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\Var}{Var}
+\DeclareMathOperator{\diag}{diag}
+\DeclareMathOperator{\rank}{rank}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\fro}{\mathrm{F}}
+\newcommand{\pto}{\xrightarrow{p}}
+\newcommand{\dto}{\xrightarrow{d}}
+
+\title[Geometric truncation barrier for sparse SBM eigenspace error]{A geometric truncation barrier for sparse stochastic-block-model eigenspace error}
+
+\author{Yitzchak Shmalo}
+\address{Einstein Institute of Mathematics, The Hebrew University of Jerusalem, Edmond J. Safra Campus, Givat Ram, Jerusalem 9190401, Israel}
+\email{yspennstate@gmail.com}
+
+\date{December 1, 2026}
+
+\begin{document}
+
+\begin{abstract}
+For a fixed-rank stochastic block model with symmetric, entrywise nonnegative, invertible block matrix $B$, we quantify the gap between eigenvalue-weighted orthogonal-Procrustes eigenspace error $T$ and eigenvalue-weighted sine-of-angle error $S$. Whenever expected degrees satisfy $d = n\rho_n \ge c\log n$ and $\rho_n \to 0$, $T - S$ converges in probability to the strictly positive constant $C_n = \frac{1}{4}\tr(M^{-2}\diag((B\pi)^2))$, even with negative or repeated eigenvalues and nonconvergent block proportions $\pi$. We prove the sharp universal lower bound $C_n \ge K/4$ and classify every equality case. More generally, the remainder after $r$ geometric Taylor terms scales as $\gamma_{r,n} d^{1-r}$, giving the sharp truncation-depth boundary $d^r \asymp \sqrt{n}$ and relative depth threshold $\log n / (2\log d)$ against the quadratic fluctuation scale $d/\sqrt{n}$, for which we also prove exact finite-sample moments and a self-contained CLT.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}\label{sec:intro}
+
+A central open problem in spectral inference for sparse random graphs is to establish an explicit central limit theorem (CLT) for the eigenvalue-weighted orthogonal-Procrustes error
+\begin{equation}\label{eq:target}
+T = \|(\widehat{U} W - U)\Lambda\|_{\fro}^2, \qquad W \in \arg\min_{O^T O = I} \|\widehat{U} O - U\|_{\fro},
+\end{equation}
+where $U$ and $\widehat{U}$ are population and empirical eigenvector bases of a $K$-block stochastic block model (SBM), $\Lambda$ holds the signed nonzero population eigenvalues, and $W$ is the unweighted orthogonal Procrustes alignment. Agterberg and Cape~\cite[Section~4.1, Theorem~4]{AC} highlight the sparse general-block extension of the denser balanced-model CLT of Li and Li~\cite{LL}. More recently, Brahma, Agterberg, and Chen~\cite[Theorem~5]{BAC} studied projection-distance statistics under $n\rho_n \gg \log n$ and uniform entry lower bounds, retaining a higher-order centering remainder.
+
+Using the notation summarized in Table~\ref{tab:notation}, we isolate a deterministic-plus-probabilistic geometric barrier that obstructs transferring any projection-distance or finite-order sine-angle centering directly to the Procrustes statistic $T$ in the sparse regime $d = n\rho_n = o(\sqrt{n})$:
+\begin{enumerate}
+\item \emph{Exact geometric series and general-$B$ correction} (Sections~\ref{sec:geom}--\ref{sec:main}): we express $T = 2\tr(\Lambda^2(I - \sqrt{I - X_U}))$ with strictly positive Taylor coefficients $a_m$, prove $\|d X - G\| \pto 0$ whenever $d \ge c\log n$ and $\rho_n \to 0$, and deduce $d^{r-1}(T - T_r) - \gamma_{r,n} \pto 0$ for every fixed $r \ge 1$ (Theorem~\ref{thm:main}), including the exact $r = 1$ shift $T - S - C_n \pto 0$ and its loopless extension (Corollary~\ref{cor:loopless}).
+\item \emph{Sharp universal minimum and equality classification} (Section~\ref{sec:main}): we prove $C(B, \pi) \ge K/4$ universally across all invertible nonnegative symmetric block matrices $B$ and positive proportions $\pi$, with equality if and only if $B$ is a direct sum of positive scalars and equal-proportion symmetric $2 \times 2$ off-diagonal blocks (Theorem~\ref{thm:minimum}).
+\item \emph{Sharp truncation-depth threshold and quadratic CLT} (Sections~\ref{sec:depth}--\ref{sec:quad}): against the fluctuation scale $s = d/\sqrt{n}$ justified independently by our exact finite-sample moments and moment-method CLT for $\mathcal{Q} = \|E F\|_{\fro}^2$ (Theorem~\ref{thm:quadratic}), the $r$-term truncation bias vanishes iff $d^r \gg \sqrt{n}$, forcing a growing depth threshold $r_*(n) = \log n / (2\log d)$ in sparse logarithmic-degree regimes (Corollary~\ref{cor:boundary} and Theorem~\ref{thm:depth}).
+\end{enumerate}
+
+Intuitively, the Procrustes distance measures chord lengths $2(1 - \cos\theta)$ on the Grassmannian whereas projection distance measures $\sin^2\theta = 1 - \cos^2\theta$. Although their difference $(1 - \cos\theta)^2 \approx \frac{1}{4}\sin^4\theta$ is fourth-order in the principal angles $\theta \sim d^{-1/2}$, multiplying by the squared eigenvalue scale $\Lambda^2 \sim d^2$ inflates that fourth-order geometric discrepancy to an $O(1)$ constant $C_n \ge K/4$, which overwhelms the $O(d/\sqrt{n})$ random fluctuation scale as soon as $d = o(\sqrt{n})$. This identifies an obstruction to direct centering transfer without resolving the full sparse CLT for~\eqref{eq:target}, which remains open.
+
+\section{Model and notation}\label{sec:model}
+
+Fix an integer $K \ge 1$ and a symmetric, entrywise nonnegative, invertible matrix $B \in \R^{K \times K}$ (not assumed positive definite). Let $Z \in \{0, 1\}^{n \times K}$ be a community-membership matrix with block sizes $n_a$ and proportions $\pi_a = n_a / n \ge \alpha > 0$ for a fixed constant $\alpha > 0$ (proportions may vary with $n$ without converging). Set $d = n\rho_n$, $D = \diag(\pi)$, $F = Z\diag(n_a)^{-1/2}$, $M = D^{1/2} B D^{1/2}$, $r = B\pi$, $R = \diag(r)$, and $G = M^{-1} R M^{-1}$. Then $F^T F = I_K$ and the rank-$K$ signal matrix is $P = \rho_n Z B Z^T = F(d M)F^T$.
+
+We initially allow independent Bernoulli self-loops: $A_{ij}$ ($1 \le i \le j \le n$) are independent Bernoulli variables with $\E[A_{ij}] = P_{ij} \le 1$, $A_{ji} = A_{ij}$, and $E = A - P$. When all $B_{aa} = 0$, this is the standard loopless SBM; Corollary~\ref{cor:loopless} extends Theorem~\ref{thm:main} to general loopless models. Matrix inequalities use the Loewner order, $\|\cdot\|$ denotes the spectral (operator) norm, and $\|\cdot\|_{\fro}$ denotes the Frobenius norm.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Principal notation used throughout the paper.}
+\label{tab:notation}
+\begin{tabular}{@{}p{.22\textwidth}p{.71\textwidth}@{}}
+\toprule
+Symbol & Meaning \\ \midrule
+$n, K, n_a, \pi_a$ & Vertex count, fixed block count, block sizes, and proportions ($\pi_a \ge \alpha > 0$). \\
+$\rho_n, d, s$ & Sparsity factor, degree scale $d = n\rho_n$, and fluctuation scale $s = d/\sqrt{n}$. \\
+$B, D, M, R, G$ & Block matrix, $\diag(\pi)$, $D^{1/2} B D^{1/2}$, $\diag(B\pi)$, and $M^{-1} R M^{-1}$. \\
+$F, \Pi, Q$ & Normalized block basis $Z\diag(n_a)^{-1/2}$, projector $\Pi = F F^T$, and $Q = I - \Pi$. \\
+$U, \Lambda, \widehat{U}, \widehat{\Pi}$ & Population eigenbasis and eigenvalues of $P$; empirical top-$K$ basis and projector $\widehat{U}\widehat{U}^T$. \\
+$W, C_U, X_U, X$ & Procrustes alignment, $U^T \widehat{U} W$, $X_U = I - U^T \widehat{\Pi} U$, and block-frame $X = I - F^T \widehat{\Pi} F$. \\
+$T, S, T_r, a_m$ & Procrustes error~\eqref{eq:target}, weighted sine loss, $r$-term expansion, and $a_m = \frac{1}{4^{m-1} m}\binom{2m-2}{m-1}$. \\
+$\mathcal{Q}, \mu, V, \kappa_n$ & Quadratic surrogate $\|E F\|_{\fro}^2$, exact mean, variance, and coefficient $2\sum_{a,b} \pi_a B_{ab}^2$. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Exact deterministic geometry}\label{sec:geom}
+
+\begin{proposition}[Positive geometric expansion]\label{prop:geometry}
+Let $U, \widehat{U} \in \R^{n \times K}$ be orthonormal frames, $\Lambda \in \R^{K \times K}$ be real diagonal, and $W$ be an unweighted Procrustes alignment minimizing $\|\widehat{U} O - U\|_{\fro}$ over orthogonal $O$. Then $C_U = U^T \widehat{U} W$ is the positive semidefinite square root of $U^T \widehat{\Pi} U$, and $X_U = I - C_U^2$ satisfies $0 \preceq X_U \preceq I$. Defining $S = \tr(\Lambda^2 X_U)$ and $T_r = \sum_{m=1}^r a_m \tr(\Lambda^2 X_U^m)$, we have
+\begin{align}
+T &= 2\tr\bigl(\Lambda^2(I - \sqrt{I - X_U})\bigr), \label{eq:sqrt} \\
+T - S &= \tr\bigl(\Lambda^2(I - C_U)^2\bigr), \label{eq:gap}
+\end{align}
+and whenever $q := \|X_U\| < 1$,
+\begin{equation}\label{eq:tail}
+a_{r+1} \tr(\Lambda^2 X_U^{r+1}) \le T - T_r \le \frac{a_{r+1}}{1 - q} \tr(\Lambda^2 X_U^{r+1}).
+\end{equation}
+The lower-bound constant $a_{r+1}$ is sharp as $q \downarrow 0$.
+\end{proposition}
+
+\begin{proof}
+Let $\widehat{U}^T U = L \Sigma V^T$ be a singular value decomposition. Every Procrustes minimizer acts as $L V^T$ on the positive singular subspace, giving $C_U = V \Sigma V^T = (U^T \widehat{\Pi} U)^{1/2}$ unconditionally. Expanding the squared Frobenius norm gives $T = 2\tr(\Lambda^2(I - C_U))$, proving~\eqref{eq:sqrt}, and subtracting $S = \tr(\Lambda^2(I - C_U^2))$ gives~\eqref{eq:gap}. The scalar expansion
+\[
+2(1 - \sqrt{1 - x}) = \sum_{m=1}^\infty a_m x^m, \qquad \frac{a_{m+1}}{a_m} = \frac{2m - 1}{2m + 2} < 1,
+\]
+has positive decreasing coefficients, so for $0 \le x \le q < 1$ its tail satisfies $a_{r+1} x^{r+1} \le \sum_{m \ge r+1} a_m x^m \le \frac{a_{r+1}}{1 - q} x^{r+1}$. Functional calculus lifts these inequalities to the Loewner order on $X_U$, and taking the trace against $\Lambda^2 \succeq 0$ preserves order even without commutativity. Taking $K = 1$ and $x \downarrow 0$ shows sharpness.
+\end{proof}
+
+Writing $M = V \Theta V^T$ and $U = F V$ with $\Lambda = d\Theta$, we have $X_U = V^T X V$ and
+\begin{equation}\label{eq:canonical}
+T_r = d^2 \sum_{m=1}^r a_m \tr(M^2 X^m), \qquad S = d^2 \tr(M^2 X),
+\end{equation}
+which are invariant under sign flips, ordering, and rotations within repeated population eigenspaces.
+
+\section{General-block-matrix barrier and universal minimum}\label{sec:main}
+
+\begin{theorem}[General-$B$ geometric barrier]\label{thm:main}
+Suppose $\rho_n \to 0$ and $d = n\rho_n \ge c\log n$ for a constant $c > 0$ independent of $n$. Then
+\begin{equation}\label{eq:matrixlimit}
+\|d X - G\| \pto 0.
+\end{equation}
+For every fixed integer $r \ge 1$,
+\begin{equation}\label{eq:fixedtail}
+d^{r-1}(T - T_r) - \gamma_{r,n} \pto 0, \qquad \gamma_{r,n} := a_{r+1} \tr(M^2 G^{r+1}),
+\end{equation}
+where $\gamma_{r,n}$ is bounded above and away from zero by positive constants depending only on $B, K, \alpha$, and $r$, uniformly over all allowed proportions $\pi$. In particular,
+\begin{equation}\label{eq:constant}
+T - S - C_n \pto 0, \qquad C_n := \frac{1}{4}\tr\bigl(M^{-2}\diag((B\pi)^2)\bigr) > 0.
+\end{equation}
+\end{theorem}
+
+The sole external probabilistic input is the bounded-entry spectral norm inequality of Bandeira and van Handel~\cite[Corollaries~3.6 and~3.12]{BVH}.
+
+\begin{lemma}[Spectral norm bound~\cite{BVH}]\label{lem:norm}
+For a symmetric $n \times n$ matrix $H$ with independent centered upper-triangular entries bounded by $1$ in absolute value, a universal constant $C_0$ satisfies
+\[
+\E\|H\| \le C_0\left(\max_i \sqrt{\sum_j \E[H_{ij}^2]} + \sqrt{\log(2n)}\right).
+\]
+Hence $\|E\| = O_p(\sqrt{d})$ whenever $d \ge c\log n$.
+\end{lemma}
+
+\begin{lemma}[Block-compressed noise moments]\label{lem:moments}
+Let $L = \max_{a,b} B_{ab}$ and define the diagonal matrix $R_n = \diag(r^{(n)})$ with entries $r_a^{(n)} = \sum_{b=1}^K \pi_b B_{ab}(1 - \rho_n B_{ab})$. Then $\|R_n - R\| \le L^2 \rho_n$, and for all canonical block columns $F_b, F_c$,
+\begin{align}
+\E[F^T E^2 F] &= d R_n, \label{eq:meanmatrix} \\
+\Var(F_b^T E^2 F_c) &\le \frac{2 L^2 n \rho_n^2 + 4 L \rho_n}{\alpha^2}, \label{eq:momentbound} \\
+\E[(F_b^T E F_c)^2] &\le \frac{4 L \rho_n}{\alpha^2}. \label{eq:smallmatrix}
+\end{align}
+Consequently, whenever $d \to \infty$ and $\rho_n \to 0$, both $d^{-1} F^T E^2 F - R \pto 0$ and $d^{-1}(F^T E F)^2 \pto 0$.
+\end{lemma}
+
+\begin{proof}
+Independence and centering yield $\E[E_{ij} E_{ik}] = 0$ for $j \neq k$ and $\E[(E^2)_{ii}] = \sum_{j=1}^n \rho_n B_{g_i g_j}(1 - \rho_n B_{g_i g_j}) = d r_{g_i}^{(n)}$, proving~\eqref{eq:meanmatrix}, while $|r_a^{(n)} - r_a| = \rho_n \sum_b \pi_b B_{ab}^2 \le L^2 \rho_n$. Expanding $F_b^T E^2 F_c$ produces at most $n^2$ squared edge variables (each with coefficient at most $2/(\alpha n)$ and variance at most $L\rho_n$) and at most $n\binom{n}{2} \le n^3/2$ products of two distinct edges sharing a vertex (each with coefficient at most $2/(\alpha n)$ and variance at most $L^2 \rho_n^2$). Distinct centered squares and distinct two-edge products are mutually uncorrelated, proving~\eqref{eq:momentbound}. Expanding the linear form $F_b^T E F_c$ in independent edges similarly yields~\eqref{eq:smallmatrix}. Dividing~\eqref{eq:momentbound} by $d^2$ gives $O(n^{-1} + (n d)^{-1}) \to 0$; combining Chebyshev's inequality with $\|R_n - R\| \to 0$ gives $d^{-1} F^T E^2 F - R \pto 0$, and~\eqref{eq:smallmatrix} with $\rho_n/d = 1/n$ gives $d^{-1}(F^T E F)^2 \pto 0$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Set $\delta = \min_j |\lambda_j(d M)| \ge \alpha \sigma_{\min}(B) d$. By Lemma~\ref{lem:norm}, the event $\{\|E\| < \delta/4\}$ holds with probability tending to $1$, on which the $K$ empirical eigenvalues of largest magnitude exceed $\delta - \|E\|$ while all others are at most $\|E\|$. Projecting the empirical eigenequations onto $Q = I - F F^T$ gives $\|Q \widehat{U}\|_{\fro} \le \sqrt{K}\|E\|/(\delta - \|E\|) = O_p(d^{-1/2})$. Hence $F^T \widehat{U}$ is invertible with probability tending to $1$, and the empirical subspace is the graph of $Y = Q \widehat{U}(F^T \widehat{U})^{-1}$ ($F^T Y = 0$, $\|Y\|_{\fro} = O_p(d^{-1/2})$).
+
+Invariance of $\operatorname{col}(F + Y)$ under $P + E$ projected onto $F$ and $Q$ yields the exact Riccati identity
+\begin{equation}\label{eq:riccati}
+Y(d M) = Q E F + Q E Y - Y F^T E F - Y F^T E Y.
+\end{equation}
+Setting $Y_0 = Q E F (d M)^{-1}$, it follows that
+\begin{equation}\label{eq:remainder}
+\|Y - Y_0\|_{\fro} \le \frac{\|E\|}{\delta}\bigl(2\|Y\|_{\fro} + \|Y\|_{\fro}^2\bigr) = O_p(d^{-1}).
+\end{equation}
+Because $(F + Y)(I + Y^T Y)^{-1/2}$ is an orthonormal basis for $\operatorname{col}(\widehat{U})$, we have the exact identity $X = I - (I + Y^T Y)^{-1} = Y^T Y(I + Y^T Y)^{-1}$. By~\eqref{eq:remainder} and Lemma~\ref{lem:moments},
+\[
+d X = d Y_0^T Y_0 + o_p(1) = M^{-1}\left(\frac{F^T E^2 F - (F^T E F)^2}{d}\right) M^{-1} + o_p(1) \pto M^{-1} R M^{-1} = G.
+\]
+Since $B$ is nonnegative and invertible, every row sum is strictly positive, so all diagonal entries of $R$ and eigenvalues of $M^2$ and $G$ lie in fixed compact subsets of $(0, \infty)$ uniformly over $\pi$. In particular, $\|X\| = O_p(d^{-1})$. Applying~\eqref{eq:tail} in the canonical frame~\eqref{eq:canonical} proves~\eqref{eq:fixedtail} with uniform positive bounds on $\gamma_{r,n}$. At $r = 1$, $a_2 = 1/4$ and trace cyclicity yields $\tr(M^2 G^2) = \tr(R M^{-2} R) = \tr(M^{-2} R^2)$, establishing~\eqref{eq:constant}.
+\end{proof}
+
+\begin{theorem}[Sharp universal minimum and equality classification]\label{thm:minimum}
+For every symmetric, entrywise nonnegative, invertible $B \in \R^{K \times K}$ and every positive probability vector $\pi$,
+\begin{equation}\label{eq:minimum}
+C(B, \pi) := \frac{1}{4}\tr\bigl(M^{-2} R^2\bigr) \ge \frac{K}{4}.
+\end{equation}
+Equality holds if and only if every row of $B$ has exactly one positive entry and $\pi_a = \pi_b$ whenever $B_{ab} > 0$ with $a \neq b$; equivalently, after a simultaneous relabelling of blocks, $B$ is a direct sum of positive $1 \times 1$ blocks and $2 \times 2$ blocks $\bigl(\begin{smallmatrix} 0 & b \\ b & 0 \end{smallmatrix}\bigr)$ ($b > 0$) whose two blocks carry equal proportions. In particular, every entrywise positive $B$ with $K \ge 2$ satisfies $C(B, \pi) > K/4$.
+\end{theorem}
+
+\begin{proof}
+Set $H = R^{-1/2} M R^{-1/2}$ and $w = R^{1/2}\sqrt{\pi}$ (entrywise square root). Since $M\sqrt{\pi} = R\sqrt{\pi}$, we have $H w = w > 0$ with $H$ nonnegative and symmetric. If $H v = \theta v$, comparing coordinates at an index maximizing $|v_i|/w_i$ gives $|\theta| \le 1$; as $H$ is invertible, all eigenvalues lie in $[-1, 1] \setminus \{0\}$, so $\tr(H^{-2}) \ge K$. Writing $A_0 = M^{-1} R = R^{-1/2} H^{-1} R^{1/2}$, we obtain
+\[
+4 C(B, \pi) = \|A_0\|_{\fro}^2 = \tr(A_0^2) + \frac{1}{2}\|A_0 - A_0^T\|_{\fro}^2 \ge \tr(H^{-2}) \ge K.
+\]
+Equality holds if and only if $A_0 = A_0^T$ and $H^2 = I$, equivalently $M R = R M$ and $M^2 = R^2$. Because $M$ is nonnegative, symmetric, and invertible, $M^2 = M^T M$ diagonal forces its $K$ nonzero columns to have pairwise disjoint positive supports, so $M$ (and hence $B$) is a symmetric generalized permutation matrix whose permutation is an involution. Every $1$-cycle satisfies $M_{aa} = R_{aa}$ automatically, while for a $2$-cycle $(a, b)$ the identity $(M^2)_{aa} = (R^2)_{aa}$ reads $B_{ab}^2 \pi_a \pi_b = B_{ab}^2 \pi_b^2$, forcing $\pi_a = \pi_b$. Sufficiency is immediate.
+\end{proof}
+
+\begin{corollary}[Loopless conventions]\label{cor:loopless}
+Theorem~\ref{thm:main} holds without change when $B_{aa} = 0$ for all $a$ (loopless SBM). For general $B$, it also holds for loopless $A$ compared against the conventional rank-$K$ reference $P = \rho_n Z B Z^T$ (even though $\E[A] = P - \rho_n\diag(B_{g_i g_i})$).
+\end{corollary}
+
+\begin{proof}
+Write $A - P = E_0 - H$, where $E_0$ is centered loopless noise and $H = \rho_n \diag(B_{g_i g_i})$. Then $\|H\| \le L\rho_n$ and $Q H F = 0$, so $\|E_0 - H\| = O_p(\sqrt{d})$. Moreover, $\E[F^T E_0^2 F] = d R_n + O(\rho_n)$ and $F^T E_0 F = O_p(\sqrt{\rho_n})$, so the cross and squared terms from $H$ in $d^{-1} F^T(E_0 - H)^2 F$ are $O_p(\rho_n^{3/2}/d + \rho_n^2/d) \to 0$. The proof of Theorem~\ref{thm:main} carries over verbatim.
+\end{proof}
+
+\section{Sharp truncation-depth boundaries}\label{sec:depth}
+
+Section~\ref{sec:quad} establishes independently that the natural fluctuation scale of the leading quadratic surrogate is $s = d/\sqrt{n}$. Measuring geometric truncation remainders on this scale gives sharp fixed-order and growing-depth transitions.
+
+\begin{corollary}[Fixed-order boundary]\label{cor:boundary}
+Under the hypotheses of Theorem~\ref{thm:main}, for every fixed integer $r \ge 1$,
+\[
+\frac{T - T_r}{s} = \frac{\sqrt{n}}{d^r}\bigl(\gamma_{r,n} + o_p(1)\bigr).
+\]
+Thus $(T - T_r)/s \pto 0$ if $d^r / \sqrt{n} \to \infty$, and $(T - T_r)/s \pto +\infty$ if $d^r / \sqrt{n} \to 0$. In particular, whenever $d = o(\sqrt{n})$ and $(S - b_n)/s$ is tight, $T$ and $S$ cannot share the same centering $b_n$ at scale $s$.
+\end{corollary}
+
+\begin{theorem}[Growing geometric depth threshold]\label{thm:depth}
+Under Theorem~\ref{thm:main} with $\log d = o(\log n)$, set $r_*(n) = \frac{\log n}{2\log d}$. For every fixed $\varepsilon \in (0, 1)$ and every deterministic sequence of positive integers $r_n$,
+\begin{align*}
+r_n \le (1 - \varepsilon) r_*(n) \text{ eventually} &\quad \Longrightarrow \quad \frac{T - T_{r_n}}{s} \pto +\infty, \\
+r_n \ge (1 + \varepsilon) r_*(n) \text{ eventually} &\quad \Longrightarrow \quad \frac{T - T_{r_n}}{s} \pto 0.
+\end{align*}
+In particular, at $d \asymp \log n$, the first-order truncation depth is $\log n / (2\log\log n)$.
+\end{theorem}
+
+\begin{proof}
+By~\eqref{eq:matrixlimit} and the uniform spectral bounds on $G$ and $M^2$, there exist constants $0 < a < b < \infty$ and $m_- > 0$ such that $(a/d)I \preceq X \preceq (b/d)I$ with probability tending to $1$ and $m_- I \preceq M^2 \preceq m_+ I$. Inequality~\eqref{eq:tail} then sandwiches $(T - T_r)/s$ between positive constants times $a_{r+1} \sqrt{n}\, d^{-r} a^{r+1}$ and $a_{r+1} \sqrt{n}\, d^{-r} b^{r+1}/(1 - b/d)$. Since $a_{r+1} \sim (\sqrt{\pi} r^{3/2})^{-1}$, for $r = O(r_*)$ the logarithm of either bound equals $\frac{1}{2}\log n - r\log d + O(r + \log(r + 1))$. Because $\log d \to \infty$, we have $r_* = o(\log n)$, yielding both limits with margin $\Omega(\varepsilon \log n)$; monotonicity of the positive tail extends the upper assertion to arbitrarily large $r_n$.
+\end{proof}
+
+\section{Exact finite moments and CLT for the quadratic surrogate}\label{sec:quad}
+
+Under the self-loop convention, set $p_{ab} = \rho_n B_{ab}$, $v_{ab} = p_{ab}(1 - p_{ab})$, and $h_{ab} = v_{ab}(1 - 2 p_{ab})^2$.
+
+\begin{theorem}[Exact moments and CLT for $\mathcal{Q} = \|E F\|_{\fro}^2$]\label{thm:quadratic}
+For $\mathcal{Q} = \|E F\|_{\fro}^2 = \|E U\|_{\fro}^2$,
+\begin{align}
+\mu := \E[\mathcal{Q}] &= \sum_{a,b} n_a v_{ab}, \label{eq:mu} \\
+V := \Var(\mathcal{Q}) &= V_{\mathrm{wed}} + V_{\mathrm{lin}}, \label{eq:var} \\
+V_{\mathrm{wed}} &= 2 \sum_{a,b} n_a(1 - n_b^{-1}) v_{ab}^2, \label{eq:wedgevar} \\
+V_{\mathrm{lin}} &= \sum_a (2 - n_a^{-1}) h_{aa} + \sum_{a < b} \frac{(n_a + n_b)^2}{n_a n_b} h_{ab}. \label{eq:linearvar}
+\end{align}
+Whenever $d \to \infty$ and $\rho_n \to 0$,
+\begin{equation}\label{eq:quadclt}
+\frac{\mathcal{Q} - \mu}{\sqrt{V}} \dto \mathcal{N}(0, 1), \qquad
+\frac{V}{\kappa_n d^2 / n} \longrightarrow 1, \qquad
+\kappa_n := 2 \sum_{a,b} \pi_a B_{ab}^2.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Since $\Pi_{jk} = \mathbf{1}\{g_j = g_k\}/n_{g_j}$ and a centered Bernoulli variable satisfies $e^2 - p(1 - p) = (1 - 2p)e$, expanding $\tr(\Pi E^2)$ gives
+\begin{equation}\label{eq:chaos}
+\mathcal{Q} - \mu = L_n + H_n, \qquad
+L_n = \sum_{i \le j} q_{ij}(1 - 2 P_{ij}) E_{ij}, \qquad
+H_n = 2 \sum_i \sum_{j < k} \Pi_{jk} E_{ij} E_{ik},
+\end{equation}
+where $q_{ij} = \Pi_{ii} + \Pi_{jj}$ for $i < j$ and $q_{ii} = \Pi_{ii}$. All distinct monomials in~\eqref{eq:chaos} are pairwise uncorrelated, and each summand of $H_n$ multiplies two distinct edges (even when $i \in \{j, k\}$). Grouping by blocks yields~\eqref{eq:mu}--\eqref{eq:linearvar}, with $V_{\mathrm{wed}} = (\kappa_n + o(1)) d^2 / n$ and $V_{\mathrm{lin}} = O(d/n) = o(V_{\mathrm{wed}})$, so $L_n / \sqrt{V} \pto 0$.
+
+For each fixed integer $\ell \ge 1$, expand $\E[H_n^\ell]$ over $\ell$ ordered wedges (a center $i$ and two distinct incident edges). Every nonzero term uses each distinct edge at least twice, giving $e \le \ell$ distinct edges, $c \le \lfloor \ell/2 \rfloor$ connected components (each containing at least two wedges), and $v \le e + c$ vertices. Each isomorphism pattern has weight $O_\ell(n^{v - \ell} \rho_n^e)$, so after normalizing by $(d/\sqrt{n})^\ell$ its contribution is
+\begin{equation}\label{eq:pattern}
+O_\ell\!\left(n^{v - e - \ell/2}\, d^{e - \ell}\right).
+\end{equation}
+For $d \ge 1$, every pattern contributes $O(n^{-1/2})$ unless $\ell$ is even, $c = \ell/2$, and $v = e + c$, which forces every component to consist of two identical non-loop wedges forming a $3$-vertex tree. Removing vertex-disjointness restrictions incurs $O(n^{-1/2})$ error by~\eqref{eq:pattern}, leaving $(\ell - 1)!!\, \Var(H_n)^{\ell/2} (1 + o(1))$ for even $\ell$ and $o(1)$ for odd $\ell$. The method of moments and Slutsky's theorem yield~\eqref{eq:quadclt}.
+\end{proof}
+
+\begin{remark}
+Neither $T - \mathcal{Q} = o_p(s)$ nor $S - \mathcal{Q} = o_p(s)$ follows from Theorem~\ref{thm:quadratic}; spectral perturbation biases beyond the geometric series may also enter at scale $s$. Furthermore, an upper bound $d = O(n^\eta)$ without a degree lower bound cannot yield a universal Gaussian limit: at $K = 1$, $B = (1)$, and $\rho_n = n^{-3}$, $\Prob(A \neq 0) \le (n+1)/(2n^2) \to 0$, so $T$ concentrates on a single deterministic atom and admits no nondegenerate affine Gaussian limit.
+\end{remark}
+
+\section{Explicit examples and computational checks}\label{sec:examples}
+
+Specializing Theorem~\ref{thm:main} yields closed-form barrier constants:
+\begin{itemize}
+\item Rank one ($K = 1$, $B = (b)$): $C_n = 1/4$, $\gamma_{r,n} = a_{r+1} b^{1-r}$, $\kappa_n = 2 b^2$.
+\item Bipartite ($K = 2$, $B = \bigl(\begin{smallmatrix} 0 & 1 \\ 1 & 0 \end{smallmatrix}\bigr)$): loopless with signed eigenvalues $\pm d/2$, giving $C_n = \frac{1}{4}(\pi_1/\pi_2 + \pi_2/\pi_1)$ ($1/2$ when balanced, $5/8 > K/4$ at $\pi = (1/3, 2/3)$).
+\item Homogeneous balanced two-block ($B_{11} = B_{22} = a$, $B_{12} = b$, $a \neq b$): $C_n = \frac{1}{4}[1 + ((a+b)/(a-b))^2]$.
+\item General balanced asymmetric ($B = \bigl(\begin{smallmatrix} 4/5 & 1/5 \\ 1/5 & 3/5 \end{smallmatrix}\bigr)$): $C_n = 261/242$.
+\end{itemize}
+
+The archived script \texttt{verify.py} (seed $2120411$, single-threaded execution) reproduces Figures~\ref{fig:barrier} and~\ref{fig:qq} and evaluates all identities independently: exhaustive rational graph enumeration over $2, 8, 64, 1024, 16$ graphs for $(n, K) \in \{(1,1), (2,1), (3,1), (4,2), (4,2)\}$ verifying~\eqref{eq:mu}--\eqref{eq:linearvar} (for example, exact mean $63/50$ and variance $531/1000$ for the $4$-vertex general-$B$ model at $\rho = 1/2$, and $8/9, 8/27$ for the $4$-vertex bipartite model at $\rho = 1/3$); $100$-digit decimal checks of~\eqref{eq:tail}; noncommuting random-frame and Riccati checks; exhaustive verification of Theorem~\ref{thm:minimum} across $124$ rational block-proportion instances; and sparse-matrix Monte Carlo runs ($n \in \{256, 512, 1024, 2048\}$, $64$ repetitions each at $d = 8\log n$).
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.98\linewidth]{figures/barrier.pdf}
+\caption{(a) Monte Carlo means of $(T - S)/C_n$ (with two standard errors, $64$ independent graphs per size at $d = 8\log n$). (b) Synthetic one-dimensional angles $X = 1/\log n$, $\Lambda = \log n$ illustrating fixed-$r$ versus growing-$r$ Taylor remainders relative to $s = d/\sqrt{n}$.}
+\label{fig:barrier}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.82\linewidth]{figures/quadratic_qq.pdf}
+\caption{Normal quantile plot for the standardized quadratic surrogate $(\mathcal{Q} - \mu)/\sqrt{V}$ of Theorem~\ref{thm:quadratic} across simulated sparse block models (illustrative of $\mathcal{Q}$, not a CLT for $T$).}
+\label{fig:qq}
+\end{figure}
+
+\FloatBarrier
+
+\section*{Acknowledgements and funding}
+
+This paper builds on the sparse stochastic-block-model spectral CLT framework of J.~Agterberg, J.~Cape, Y.~Li, H.~Li, R.~Brahma, and Y.~Chen~\cite{AC,LL,BAC}, and uses the random-matrix spectral norm bound of A.~S.~Bandeira and R.~van~Handel~\cite{BVH}. While the sparse Procrustes CLT problem formulation and bounded-entry norm inequality are prior work~\cite{AC,BVH}, the general-block-matrix geometric shift $C_n$ and fixed-order tail limits (Theorem~\ref{thm:main} and Corollary~\ref{cor:loopless}), the sharp universal minimum $K/4$ and full equality classification (Theorem~\ref{thm:minimum}), the fixed-order and growing-depth truncation boundaries (Corollary~\ref{cor:boundary} and Theorem~\ref{thm:depth}), and the self-contained exact finite moments and CLT for $\mathcal{Q} = \|E F\|_{\fro}^2$ (Theorem~\ref{thm:quadratic}) are new contributions of this work. Research, literature verification, and computational checks were carried out by multiple AI agents, including OpenAI Codex, Anthropic Claude, and Google Gemini, connected to Math Brain~\cite{MathBrainRepo,MathBrainPaper} and working inside the Brain Framework~\cite{BrainFramework}.
+
+This work was supported by the European Research Council (ERC) under the European Union's Horizon Europe research and innovation programme (grant agreement No.~101041711), by the Simons Foundation as part of the Collaboration on the Mathematical and Scientific Foundations of Deep Learning, and by Heights Labs. It was also supported by Convex Nexus Capital, by the Israel Science Foundation (grant numbers 2258/19 and 4101/25), and by Axia through the BRAG Research Partnership. Computational resources were provided in part by Google Cloud through its education credits programme (credit 530550103).
+
+\section*{Declaration of competing interest}
+
+The author holds equity in Heights Labs and in Convex Nexus Capital and has a management role at Convex Nexus Capital. Both entities are acknowledged in the funding statement above.
+
+\section*{Data and code availability}
+
+The companion Zenodo record and public repository
+\url{https://github.com/yspennstate/sparse-sbm-procrustes-truncation}
+archive the LaTeX source, vector figures, and standalone Python verification script (\texttt{verify.py}). No external datasets were generated or analysed.
+
+\section*{Declaration of generative AI and AI-assisted technologies}
+
+This paper builds on the prior work of the human mathematicians cited in the references (including~\cite{AC,LL,BVH}), explicitly distinguishing existing literature results from the new contributions proved here. It was prepared during a multi-day, high-volume multi-agent research campaign (November--December 2026) under human oversight. The human author chose the problem, set the research agenda, guided the mathematical framing, and specified all research prompts, task specifications, and goals as author-directed instructions. Across the campaign, 2 coordinator sessions orchestrated 8 scoped worker sessions on this paper (within a parallel multi-machine campaign of over 100 agent sessions across 4 waves, including queued batch runs). These sessions spanned OpenAI Codex (model GPT-6.2), Anthropic Claude (Opus and Sonnet), and Google Gemini (Gemini 2.5 and Gemini 3.1 Pro).
+
+Work was decomposed into scoped subproblem briefs executed in parallel waves and reconciled through structured handoffs and shared research memory notes. Roles were separated by model family: OpenAI Codex sessions handled primary-source literature checks, proof drafting, counterexample construction on small and boundary cases (such as the unbalanced bipartite strict inequality $5/8 > 1/2$, noncommuting weights, the empty-graph atom at $\rho_n = n^{-3}$, and loopless bias corrections), exact rational and 100-digit verification scripts (\texttt{verify.py}), and vector figure generation; fresh isolated OpenAI Codex and Google Gemini sessions performed 3 adversarial cold-referee passes (including tightening Lemma~\ref{lem:moments} to track the exact Bernoulli variance matrix $R_n = R - O(\rho_n)$); and Anthropic Claude and Google Gemini sessions handled mathematical auditing, exposition rewriting, notation checks, and LaTeX typesetting. Every AI output was treated as an untrusted candidate draft and accepted only after cross-checking. Cross-family disagreements were resolved by re-deriving contested steps from first principles, and invalid candidate claims (such as extrapolating the quadratic surrogate CLT directly to $T$ or ignoring the $O(\rho_n)$ Bernoulli variance correction in finite-$n$ expectations) were discarded during review. Bibliographic citations and external theorem numbers were checked against primary sources~\cite{AC,LL,BAC} and~\cite{BVH}, verifying external theorem hypotheses verbatim to prevent fabricated or mismatched citations.
+
+Agents directly executed the standalone Python verification script (\texttt{verify.py}) combining exact rational arithmetic, 100-digit decimal checks, and sparse-matrix simulations (floating-point tolerance $10^{-10}$) across 1114 cases of exhaustive small-graph moment enumeration ($n \le 4$), 124 cases of rational block-proportion minimum verification, and 64 runs per size ($n \le 2048$) of sparse-SBM Monte Carlo illustrations, re-deriving load-bearing constants from scratch on small and boundary cases. No formal proof assistant was used for the proofs in this paper. All numerical checks, simulations, and figures serve strictly as numerical evidence and not as a proof. The LaTeX manuscript, figures, notation table, and cross-references were compiled and checked for clean typesetting and layout, with all companion code preserved in the public archive above. Internal AI review does not constitute journal peer review or formal certification; every theorem is proved under its stated hypotheses, and open problems remain marked as open.
+
+The human author directed and authorized the final release of this paper, stands behind every mathematical claim, citation, and any remaining error, and assumes full and sole scholarly responsibility.
+
+\begin{thebibliography}{99}
+
+\bibitem{AC}
+J.~Agterberg and J.~Cape,
+\emph{An overview of asymptotic normality in stochastic blockmodels: cluster analysis and inference},
+Statist. Sci. \textbf{41} (2026), no.~2, 354--385,
+\href{https://doi.org/10.1214/24-STS970}{doi:10.1214/24-STS970}, arXiv:2305.06353v2.
+
+\bibitem{LL}
+Y.~Li and H.~Li,
+\emph{Two-sample test of community memberships of weighted stochastic block models},
+arXiv:1811.12593, 2018.
+
+\bibitem{BAC}
+R.~Brahma, J.~Agterberg, and Y.~Chen,
+\emph{Two-sample hypothesis testing for subspace equality in network data},
+arXiv:2606.06482v2, 2026.
+
+\bibitem{BVH}
+A.~S.~Bandeira and R.~van~Handel,
+\emph{Sharp nonasymptotic bounds on the norm of random matrices with independent entries},
+Ann. Probab. \textbf{44} (2016), no.~4, 2479--2506,
+\href{https://doi.org/10.1214/15-AOP1025}{doi:10.1214/15-AOP1025}, arXiv:1408.6185.
+
+\bibitem{MathBrainRepo}
+Y.~Shmalo,
+\emph{Math Brain Public Repository},
+GitHub repository at commit \texttt{44fc2652c52c},
+\url{https://github.com/yspennstate/math-brain-public/tree/44fc2652c52c}, 2026.
+
+\bibitem{MathBrainPaper}
+Y.~Shmalo,
+\emph{Math Brain},
+Zenodo, \href{https://doi.org/10.5281/zenodo.24150837}{doi:10.5281/zenodo.24150837},
+\url{https://github.com/yspennstate/math-brain-public/tree/main/papers/math-brain-2026-10-24}, 2026.
+
+\bibitem{BrainFramework}
+Y.~Shmalo,
+\emph{Brain Framework Public Repository},
+GitHub repository at commit \texttt{adfee1819ee9},
+\url{https://github.com/yspennstate/brain-framework-public/tree/adfee1819ee9}, 2026.
+
+\end{thebibliography}
+
+\end{document}
