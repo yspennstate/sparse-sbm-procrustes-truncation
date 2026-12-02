@@ -1,6 +1,6 @@
 # A geometric truncation barrier for sparse stochastic-block-model eigenspace error
 
-**Author:** Yitzchak Shmalo (Einstein Institute of Mathematics, The Hebrew University of Jerusalem)
+**Author:** Yitzchak Shmalo (Einstein Institute of Mathematics and the Rachel and Selim Benin School of Computer Science and Engineering, The Hebrew University of Jerusalem)
 
 ## Summary
 This repository contains the LaTeX manuscript, vector figures, and standalone Python verification script (`verify.py`) quantifying the geometric gap between eigenvalue-weighted orthogonal-Procrustes error $T$ and weighted sine-of-angle error $S$ in sparse fixed-rank stochastic block models:
